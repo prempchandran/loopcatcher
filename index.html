@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Loop Catcher</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%231A1E23'/%3E%3Crect x='30' y='14' width='60' height='92' fill='%23F0A531' opacity='.2'/%3E%3Cg stroke='%23E6E9EC' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M46 46v28M60 34v52M74 50v20'/%3E%3C/g%3E%3Cg stroke='%23F0A531' stroke-width='9'%3E%3Cpath d='M30 14v92M90 14v92'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="author" content="Prem Chandran">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -32,9 +33,13 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--display);
 @media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr)}}
 .main{display:grid;gap:18px;min-width:0}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:30px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em}
+h1{font:600 28px/1.1 var(--mono);margin:0;letter-spacing:.06em;text-transform:uppercase}
 h1 span{color:var(--accent)}
-.brand{display:grid;gap:4px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand>div{display:grid;gap:4px;min-width:0}
+.logo{width:54px;height:54px;flex:none}
+.lg-fill{fill:var(--accent);opacity:.16}.lg-dim{stroke:var(--wave-dim)}.lg-ink{stroke:var(--ink)}.lg-acc{stroke:var(--accent)}.lg-accf{fill:var(--accent)}
+@media (max-width:420px){h1{font-size:22px}.logo{width:44px;height:44px}}
 .credit{margin:0;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .foot-credit{max-width:1400px;margin:28px auto 0;padding-top:14px;border-top:1px solid var(--line);font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .sub{color:var(--muted);font-size:14px;margin:0}
@@ -222,6 +227,11 @@ button[data-tip],select[data-tip],input[data-tip],.pad[data-tip],.step[data-tip]
 #tourCard .ana{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted);font-size:13.5px}
 #tourCard .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 #tourCard .prog{display:flex;gap:4px}
+.demochips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.demochips button{display:grid;gap:2px;text-align:left;padding:8px 10px;font-size:13px}
+.demochips button small{font:11px var(--mono);color:var(--muted)}
+.demochips button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.demorow{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 #tourCard .prog i{width:7px;height:7px;border-radius:50%;background:var(--line)}
 #tourCard .prog i.on{background:var(--accent)}
 #tourNote{font:12.5px var(--mono);color:var(--ok);min-height:1em}
@@ -232,7 +242,13 @@ button[data-tip],select[data-tip],input[data-tip],.pad[data-tip],.step[data-tip]
 <div class="app">
 <div class="main">
   <header>
-    <div class="brand"><h1>Loop <span>Catcher</span></h1><p class="credit">Created by Prem Chandran</p></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 120 120" role="img" aria-label="Loop Catcher logo">
+        <rect x="36" y="12" width="48" height="96" class="lg-fill"/>
+        <g class="lg-dim" stroke-width="4" stroke-linecap="round"><path d="M16 55v10M24 50v20M32 53v14M88 52v16M96 48v24M104 55v10"/></g>
+        <g class="lg-ink" stroke-width="4" stroke-linecap="round"><path d="M44 45v30M52 37v46M60 47v26M68 34v52M76 42v36"/></g>
+        <g class="lg-acc" stroke-width="5"><path d="M36 12v96M84 12v96"/></g>
+        <g class="lg-accf"><polygon points="36,12 47,12 36,23"/><polygon points="84,12 73,12 84,23"/><polygon points="36,108 47,108 36,97"/><polygon points="84,108 73,108 84,97"/></g>
+      </svg><div><h1>Loop <span>Catcher</span></h1><p class="credit">Created by Prem Chandran</p></div></div>
     <p class="sub"><span class="simple-only">Grab a few bars from any song and save them as a loop.</span><span class="adv">Record a YouTube tab, chop it, flip it, drag it into your DAW.</span></p>
   </header>
   <nav class="topbar" id="topbar" aria-label="Loop Catcher controls">
@@ -262,7 +278,7 @@ button[data-tip],select[data-tip],input[data-tip],.pad[data-tip],.step[data-tip]
       <div class="meter"><i id="meterBar"></i></div>
       <span class="status" id="recTime">0:00.0</span>
       <span id="countdown"></span>
-      <button id="demoBtn" class="small">No song handy? Load the demo</button>
+      <span class="demorow"><label class="check">No song handy? <select id="demoPick" aria-label="Demo song"><option value="basement">Basement Beat · 96 BPM lo-fi</option><option value="nightdrive">Night Drive · 122 BPM house</option><option value="funk">Funk Pocket · 104 BPM funk</option><option value="waltz">Music Box Waltz · 3/4</option></select></label><button id="demoBtn" class="small">Load demo</button></span>
     </div>
     <div class="row adv" id="countRow">
       <label class="check">Count-in
@@ -534,6 +550,7 @@ button[data-tip],select[data-tip],input[data-tip],.pad[data-tip],.step[data-tip]
   <h2 id="tourTitle"></h2>
   <p id="tourText"></p>
   <p class="ana" id="tourAna"></p>
+  <div class="demochips" id="tourDemos" hidden></div>
   <div class="row" id="tourActRow"><button id="tourAct" class="small"></button><span id="tourNote"></span></div>
   <div class="foot">
     <div class="prog" id="tourProg"></div>
@@ -2163,12 +2180,68 @@ function makeDemo(){
   let p=0; for(const v of x) p=Math.max(p,Math.abs(v)); for(let i=0;i<x.length;i++) x[i]*=0.8/p;
   return new Blob([encWAV([x,x.slice()],sr,16,null)],{type:'audio/wav'});
 }
-async function loadDemo(){
-  status('Building the demo loop…');
-  try{ await loadSource(makeDemo(),{name:'demo_loop', label:'Demo loop', autoTrim:true}); return true; }
-  catch(e){ status('Could not build the demo loop: '+e.message, true); return false; }
+/* ---------- built-in demo songs: original, synthesised in the browser, royalty-free ---------- */
+function synthSong(spec){
+  const sr=44100, beat=60/spec.bpm, lead=0.3, total=Math.round((lead+spec.beats*beat+1.2)*sr);
+  const L=new Float32Array(total), R=new Float32Array(total);
+  let seed=spec.seed||7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/1073741823.5-1; };
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  // add(timeInBeats, seconds, pan -1..1, fn(t) -> sample)
+  const add=(tb,dur,pan,fn)=>{ const i0=Math.round((lead+tb*beat)*sr), n=Math.min(Math.round(dur*sr), total-i0), gl=Math.min(1,1-pan), gr=Math.min(1,1+pan);
+    for(let i=0;i<n;i++){ const v=fn(i/sr); L[i0+i]+=v*gl; R[i0+i]+=v*gr; } };
+  const V={
+    kick:(tb,g=1)=>add(tb,0.45,0,t=>g*0.9*Math.sin(2*Math.PI*(45*t+(90/30)*(1-Math.exp(-30*t))))*Math.exp(-t*8)),
+    snare:(tb,g=1)=>add(tb,0.25,0.05,t=>g*(0.45*rnd()*Math.exp(-t*18)+0.25*Math.sin(2*Math.PI*190*t)*Math.exp(-t*25))),
+    clap:(tb,g=1)=>add(tb,0.3,-0.05,t=>{ const e=t<0.03?Math.exp(-((t*1000)%10)*0.35):Math.exp(-(t-0.03)*16); return g*0.45*rnd()*e; }),
+    hat:(tb,g=1,open=false)=>{ let p=0; add(tb,open?0.3:0.07,0.25,t=>{ const x=rnd(), y=x-p; p=x; return g*0.16*y*Math.exp(-t*(open?14:70)); }); },
+    bass:(tb,m,dur,g=1)=>{ const f=hz(m); add(tb,dur,0,t=>{ const ph=2*Math.PI*f*t; const s=Math.sin(ph)+0.35*Math.sin(2*ph)+0.15*Math.sin(3*ph); return g*0.32*s*Math.min(1,t*300)*Math.exp(-t*1.8)*Math.min(1,(dur-t)*60); }); },
+    keys:(tb,ms,dur,g=1,pan=-0.2)=>add(tb,dur,pan,t=>{ let v=0; for(const m of ms){ const f=hz(m); v+=Math.sin(2*Math.PI*f*t)+0.3*Math.sin(4*Math.PI*f*t)*Math.exp(-t*4); }
+      return g*0.045*v*Math.min(1,t*200)*(0.55+0.45*Math.exp(-t*2.2))*(1+0.12*Math.sin(2*Math.PI*5*t))*Math.min(1,(dur-t)*30); }),
+    pad:(tb,ms,dur,g=1)=>add(tb,dur,0,t=>{ let v=0; for(const m of ms){ const f=hz(m); v+=Math.sin(2*Math.PI*f*t)+0.5*Math.sin(2*Math.PI*f*1.003*t); }
+      return g*0.03*v*Math.min(1,t*2)*Math.min(1,(dur-t)*2); }),
+    stab:(tb,ms,g=1)=>add(tb,0.22,0.3,t=>{ let v=0; for(const m of ms){ const f=hz(m), ph=2*Math.PI*f*t; v+=Math.sin(ph)+0.5*Math.sin(2*ph)+0.33*Math.sin(3*ph); } return g*0.035*v*Math.exp(-t*14); }),
+    bell:(tb,m,g=1,pan=0.25)=>{ const f=hz(m); add(tb,1.6,pan,t=>g*0.2*(Math.sin(2*Math.PI*f*t)+0.35*Math.sin(2*Math.PI*f*2.76*t)*Math.exp(-t*6))*Math.exp(-t*2.6)*Math.min(1,t*800)); }
+  };
+  spec.play(V, spec.bpm);
+  let p=0; for(let i=0;i<total;i++) p=Math.max(p,Math.abs(L[i]),Math.abs(R[i]));
+  for(let i=0;i<total;i++){ L[i]*=0.85/p; R[i]*=0.85/p; }
+  return new Blob([encWAV([L,R],sr,16,null)],{type:'audio/wav'});
 }
-$('demoBtn').onclick=loadDemo;
+const chord=(root,q)=>({maj:[0,4,7],min:[0,3,7],m7:[0,3,7,10],dom7:[0,4,7,10],maj7:[0,4,7,11]}[q]).map(x=>root+x);
+const DEMOS={
+  basement:{ title:'Basement Beat', info:'96 BPM · A minor · 4/4 · lo-fi hip-hop', make:()=>makeDemo() },
+  nightdrive:{ title:'Night Drive', info:'122 BPM · F minor · 4/4 · house', make:()=>synthSong({ bpm:122, beats:20*4, seed:11, play:(V)=>{
+    const prog=[chord(53,'min'),chord(49,'maj'),chord(56,'maj'),chord(51,'maj')];
+    for(let bar=0;bar<20;bar++){ const c=prog[Math.floor(bar/2)%4], b0=bar*4, full=bar>=2&&bar<18;
+      if(bar%2===0) V.pad(b0,c,8*60/122,full?0.6:1);
+      for(let k=0;k<4;k++){ const t=b0+k; V.hat(t+0.5,1,true); if(full){ V.kick(t); V.hat(t+0.25,0.5); V.hat(t+0.75,0.5); V.bass(t+0.5,c[0]-24,0.22); if(k%2===1) V.clap(t); }
+        else V.hat(t,0.6); }
+      if(full){ V.stab(b0+1.5,c.map(m=>m+12)); V.stab(b0+3.5,c.map(m=>m+12),0.8); [[0,77],[0.75,80],[1.5,84],[2.5,80],[3,77]].forEach(([x,m],i)=>V.bell(b0+x,m,i?0.55:0.75,0.2)); } } } }) },
+  funk:{ title:'Funk Pocket', info:'104 BPM · E minor · 4/4 · funk', make:()=>synthSong({ bpm:104, beats:18*4, seed:23, play:(V)=>{
+    const ch=[chord(52,'m7'),chord(52,'min'),chord(48,'maj7'),chord(47,'min')], bl=[[0,0],[1,0],[1.5,12],[2,0],[3,7],[3.5,10]];
+    for(let bar=0;bar<18;bar++){ const b0=bar*4, c=ch[bar%4], root=c[0]-(c[0]<50?12:24), full=bar>=1;
+      for(let s=0;s<16;s++) V.hat(b0+s/4, s%4===2?0.9:0.45);
+      if(!full){ V.kick(b0); V.snare(b0+1); V.snare(b0+3); continue; }
+      [0,2,2.5].forEach(x=>V.kick(b0+x,x===2.5?0.6:1)); V.snare(b0+1); V.snare(b0+3); V.snare(b0+1.75,0.25); V.snare(b0+3.25,0.2);
+      for(const [x,o] of bl) V.bass(b0+x,root+o,0.2,0.9);
+      [0.5,1.5,2.25,3.5].forEach((x,i)=>V.stab(b0+x,c.map(m=>m+12),i===2?0.6:0.9)); [[0,76],[0.75,79],[1.5,83],[2,79],[3,76]].forEach(([x,m],i)=>V.bell(b0+x,m,i?0.5:0.7,-0.2)); } } }) },
+  waltz:{ title:'Music Box Waltz', info:'120 BPM · D major · 3/4 · waltz', make:()=>synthSong({ bpm:120, beats:24*3, seed:5, play:(V)=>{
+    const prog=[chord(50,'maj'),chord(55,'maj'),chord(57,'maj'),chord(50,'maj'),chord(47,'min'),chord(55,'maj'),chord(57,'dom7'),chord(50,'maj')];
+    const mel=[[74,76,78],[79,78,76],[76,73,71],[74,null,69],[71,74,78],[79,76,74],[73,76,79],[78,null,null]];
+    for(let bar=0;bar<24;bar++){ const b0=bar*3, i=bar%8, c=prog[i];
+      V.kick(b0,1); V.bass(b0,c[0]-12,1.2); for(let k=0;k<3;k++) V.hat(b0+k,0.9); V.snare(b0+1,0.3); V.snare(b0+2,0.3); V.keys(b0+1,c.map(m=>m+12),0.35,1,-0.25); V.keys(b0+2,c.map(m=>m+12),0.35,1,-0.25);
+      if(bar>=2) mel[i].forEach((m,k)=>{ if(m) V.bell(b0+k,m,k===0?1:0.75); }); } } }) }
+};
+let demoKey='basement';
+async function loadDemo(key){
+  key = typeof key==='string' && DEMOS[key] ? key : ($('demoPick') ? $('demoPick').value : 'basement');
+  demoKey=key; const d=DEMOS[key]; if($('demoPick')) $('demoPick').value=key;
+  status(`Building the demo song "${d.title}"…`);
+  try{ await loadSource(d.make(),{name:'demo_'+key, label:`Demo "${d.title}"`, autoTrim:true}); return true; }
+  catch(e){ status('Could not build the demo: '+e.message, true); return false; }
+}
+$('demoBtn').onclick=()=>loadDemo();
+
 
 /* ---------- quick loop panel sync ---------- */
 var quickReady=false, lastVibe='clean', lastVibeSig='';
@@ -2198,9 +2271,9 @@ const TOUR_FULL=[
   { title:'Welcome to Full mode',
     text:'Every tool is here: catch, reshape, chop, layer polyrhythms, add effects and export. Use "Jump to" in the top bar to skip around, or switch back to Simple for the four-step version. Hover any control for a tip. Created by Prem Chandran.',
     ana:'A tape recorder, scissors and a drum pad in one box.',
-    act:['Load the demo loop', async()=>{ if(await loadDemo()) tourNote('Demo loaded: 96 BPM, A minor, 4/4.'); }] },
-  { target:'pSource', title:'1 · Catch',
-    text:'Paste a YouTube link, start the video, press Record and pick that tab with "Also share tab audio" on. Or drop in a file.',
+    act:['Load a demo song', async()=>{ if(await loadDemo()){ tourNote(`Loaded "${DEMOS[demoKey].title}": ${DEMOS[demoKey].info}.`); if(!loopSrc) playLoop(); } }] },
+  { target:'pSource', title:'1 · Catch', demos:true,
+    text:'Paste a YouTube link, start the video, press Record and pick that tab with "Also share tab audio" on. Or drop in a file, or practise with a demo song below.',
     ana:'Like holding a recorder up to a speaker, minus the room noise.' },
   { target:'pTrim', title:'2 · Frame',
     text:'Drag the amber box over the bars you want. The strip underneath is the finished result.',
@@ -2237,12 +2310,12 @@ const TOUR_SIMPLE=[
   { title:'Welcome to Loop Catcher',
     text:'Make a loop in four steps: get a sound, frame it, shape it, save it. Simple mode shows only what you need. Hover any control for a tip. Created by Prem Chandran.',
     ana:'Like a photo booth: step in, strike a pose, pick the best shot, take the print.',
-    act:['Load the demo loop', async()=>{ if(await loadDemo()) tourNote('Demo loaded: 96 BPM, A minor, 4/4.'); }] },
+    act:['Load a demo song', async()=>{ if(await loadDemo()){ tourNote(`Loaded "${DEMOS[demoKey].title}": ${DEMOS[demoKey].info}.`); if(!loopSrc) playLoop(); } }] },
   { target:'topbar', title:'Your control bar',
     text:'Play and Save stay pinned to the top while you scroll. Switch to Full whenever you want the advanced tools.',
     ana:'A TV remote that follows you round the room.' },
-  { target:'pSource', title:'Step 1 · Get a sound',
-    text:'Paste a YouTube link and record the tab, drop in an audio file, or use the demo.',
+  { target:'pSource', title:'Step 1 · Get a sound', demos:true,
+    text:'Paste a YouTube link and record the tab, or drop in an audio file. To practise, pick one of the demo songs below: each is an original track built into the app.',
     ana:'Holding a recorder up to the speaker, without the room noise.' },
   { target:'pTrim', title:'Step 2 · Frame it',
     text:'Drag the amber box over the part you like. The edges resize it.',
@@ -2277,7 +2350,10 @@ function tourShow(i){
   $('tourSpot').hidden=false; $('tourCard').hidden=false; tourNote('');
   $('tourStep').textContent=`${TOUR===TOUR_SIMPLE?'Quick walkthrough':'Full walkthrough'} · ${tourI+1} of ${TOUR.length}`;
   $('tourTitle').textContent=s.title; $('tourText').textContent=s.text; $('tourAna').textContent=s.ana||''; $('tourAna').hidden=!s.ana;
-  $('tourActRow').hidden=!s.act; if(s.act){ $('tourAct').textContent=s.act[0]; $('tourAct').onclick=s.act[1]; }
+  $('tourDemos').hidden=!s.demos;
+  if(s.demos){ $('tourDemos').innerHTML=Object.entries(DEMOS).map(([k,d])=>`<button data-demo="${k}" class="${buf&&current&&current.name==='demo_'+k?'on':''}"><b>${d.title}</b><small>${d.info.replace(/ · [^·]+$/,'')}</small></button>`).join('');
+    $('tourDemos').querySelectorAll('button').forEach(b=>b.onclick=async()=>{ tourNote('Building…'); if(await loadDemo(b.dataset.demo)){ $('tourDemos').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); tourNote(`Loaded "${DEMOS[demoKey].title}": ${DEMOS[demoKey].info}. Press Play in the top bar.`); } }); }
+  $('tourActRow').hidden=!s.act && !s.demos; $('tourAct').hidden=!s.act; if(s.act){ $('tourAct').textContent=s.act[0]; $('tourAct').onclick=s.act[1]; }
   $('tourBack').disabled=tourI===0; $('tourNext').textContent=tourI===TOUR.length-1?'Finish':'Next';
   $('tourProg').innerHTML=TOUR.map((_,k)=>`<i class="${k<=tourI?'on':''}"></i>`).join('');
   const el=s.target&&$(s.target);
@@ -2418,7 +2494,8 @@ const TIPS={
   saveBtn:'Saves the loop file to your Downloads folder.',
   midiTile:'Your pattern and polyrhythm lanes as MIDI. Drag onto a Drum Rack track.',
   zipBtn:'Saves every slice as a WAV plus the MIDI pattern in one ZIP.',
-  demoBtn:'Loads a built-in 96 BPM drum and chord loop to practise with.',
+  demoBtn:'Loads the chosen demo song to practise with.',
+  demoPick:'Four original demo songs built into the app: lo-fi, house, funk and a 3/4 waltz to try the time-signature reader.',
   tourBtn:'A short guided walkthrough of the current mode.',
   fxPreset:'Ready-made effect and masking settings. You can tweak any of them afterwards.',
   fxReset:'Switches every effect and masking option off.',
@@ -2462,7 +2539,7 @@ document.addEventListener('focusout', hideTip);
 addEventListener('scroll', ()=>{ $('tip').hidden=true; if(tipEl){ clearTimeout(tipTimer); const el=tipEl; tipTimer=setTimeout(()=>{ if(tipEl===el) showTip(el); },450); } }, {passive:true});
 
 requestAnimationFrame(frame);   // start the display loop once everything above exists
-window.__lc={ debug:{ get result(){ return result; }, get padChs(){ return padChs; }, get metroLog(){ return metroLog; }, get loopT0(){ return loopT0; }, laneHits, overlayLanes, outBpm, alpha, get meterPhase(){ return meterPhase; }, buildLoopFile, buildSliceFiles, render, get lanes(){ return lanes; } }, tourShow, tourClose, tourIndex:()=>tourI, loadDemo, loadFile, state:()=>({loopS,loopE,slicePts,pattern,result:!!result,pads:padBufs.length,prepared:prepared&&prepared.name,midi:midiFile&&midiFile.name,key:srcKey&&srcKey.name,hist:hist.length}) };
+window.__lc={ debug:{ get result(){ return result; }, get padChs(){ return padChs; }, get metroLog(){ return metroLog; }, get loopT0(){ return loopT0; }, laneHits, overlayLanes, outBpm, alpha, get meterPhase(){ return meterPhase; }, buildLoopFile, buildSliceFiles, render, get lanes(){ return lanes; } }, tourShow, tourClose, tourIndex:()=>tourI, loadDemo, demos:DEMOS, loadFile, state:()=>({loopS,loopE,slicePts,pattern,result:!!result,pads:padBufs.length,prepared:prepared&&prepared.name,midi:midiFile&&midiFile.name,key:srcKey&&srcKey.name,hist:hist.length}) };
 })();
 </script>
 </body>
