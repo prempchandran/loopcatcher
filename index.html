@@ -311,7 +311,7 @@ button[data-tip],select[data-tip],input[data-tip],.pad[data-tip],.step[data-tip]
     </div>
     <div class="label adv">Result (what you hear and export)</div>
     <canvas id="res" class="adv"></canvas>
-    <p class="hint simple-only">Drag the amber box over the part you like. Drag its edges to resize, scroll to zoom, press <kbd>Space</kbd> to play.</p>
+    <p class="hint simple-only">Drag the middle of the amber box to slide it. Drag the left or right edge on its own to trim the start or the end. Scroll to zoom, press <kbd>Space</kbd> to play.</p>
     <p class="hint adv">Drag the amber edges to set the loop. Drag inside to slide it, or on empty space to draw a new one. Scroll to zoom. <kbd>Space</kbd> play/stop · <kbd>Z</kbd> zoom · <kbd>←</kbd><kbd>→</kbd> nudge one beat · <kbd>Ctrl/Cmd</kbd>+<kbd>Z</kbd> undo.</p>
   </section>
 
@@ -1312,7 +1312,9 @@ function frame(){
 /* ---------- waveform interaction ---------- */
 cv.addEventListener('pointerdown', e=>{
   if(!buf) return; cv.setPointerCapture(e.pointerId);
-  const r=cv.getBoundingClientRect(), d=devicePixelRatio||1, x=(e.clientX-r.left)*d, t=xt(x), near=10*d;
+  const r=cv.getBoundingClientRect(), d=devicePixelRatio||1, x=(e.clientX-r.left)*d, t=xt(x), near=(e.pointerType==='touch'?24:12)*d;
+  const ds=Math.abs(x-tx(loopS)), de=Math.abs(x-tx(loopE));
+  if(ds<near && de<near){ drag={type: x<(tx(loopS)+tx(loopE))/2 ? 'start' : 'end'}; return; }
   if(Math.abs(x-tx(loopS))<near) drag={type:'start'};
   else if(Math.abs(x-tx(loopE))<near) drag={type:'end'};
   else if(t>loopS&&t<loopE) drag={type:'move',off:t-loopS,len:loopE-loopS};
@@ -1320,17 +1322,18 @@ cv.addEventListener('pointerdown', e=>{
 });
 cv.addEventListener('pointermove', e=>{
   const r=cv.getBoundingClientRect(), d=devicePixelRatio||1, x=(e.clientX-r.left)*d;
-  if(!drag){ if(buf){ const near=10*d; cv.style.cursor=(Math.abs(x-tx(loopS))<near||Math.abs(x-tx(loopE))<near)?'ew-resize':(xt(x)>loopS&&xt(x)<loopE?'grab':'crosshair'); } return; }
+  if(!drag){ if(buf){ const near=12*d; cv.style.cursor=(Math.abs(x-tx(loopS))<near||Math.abs(x-tx(loopE))<near)?'ew-resize':(xt(x)>loopS&&xt(x)<loopE?'grab':'crosshair'); } return; }
   const t=Math.max(0,Math.min(buf.duration,xt(x))), lock=$('lock').checked, beat=60/bpm();
   const snapLen=len=>lock?Math.max(beat,Math.round(len/beat)*beat):len;
-  if(drag.type==='start'){ if(lock){ const len=loopE-loopS; loopS=Math.min(t,buf.duration-len); loopE=loopS+len; } else loopS=Math.min(t,loopE-0.01); }
+  if(drag.type==='start'){ loopS = lock ? Math.max(0, loopE-snapLen(loopE-t)) : Math.min(t,loopE-0.01); }
   else if(drag.type==='end'){ loopE=Math.min(buf.duration, loopS+Math.max(0.01,snapLen(t-loopS))); }
   else if(drag.type==='move'){ loopS=Math.max(0,Math.min(buf.duration-drag.len,t-drag.off)); loopE=loopS+drag.len; }
   else { const a=drag.anchor; let s=Math.min(a,t), en=Math.max(a,t);
     if(lock){ const L=snapLen(en-s); if(t<a){ s=Math.max(0,a-L); en=a; } else { s=a; en=Math.min(buf.duration,a+L); } }
     loopS=s; loopE=Math.max(s+0.01,en); }
   if($('snapBeat').checked && beatAnchor!=null){
-    if(drag.type!=='end'){ const L=loopE-loopS; let s=beatGrid(loopS); if(s<0) s+=beat; if(s+L>buf.duration) s-=beat; if(s>=0){ loopS=s; loopE=s+L; } }
+    if(drag.type==='start'){ if(!lock){ let s=beatGrid(loopS); if(s>loopE-beat) s-=beat; if(s>=0) loopS=s; } }
+    else if(drag.type!=='end'){ const L=loopE-loopS; let s=beatGrid(loopS); if(s<0) s+=beat; if(s+L>buf.duration) s-=beat; if(s>=0){ loopS=s; loopE=s+L; } }
     else if(!lock){ loopE=Math.min(buf.duration, Math.max(loopS+beat, beatGrid(loopE))); }
   }
   update();
