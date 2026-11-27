@@ -7,4 +7,6 @@ Sample a few bars from any song and turn them into a DAW-ready loop. Created by 
 
 Recording a YouTube tab needs Chrome on a desktop: press **Record tab audio**, choose **Chrome Tab**, keep **Also share tab audio** on.
 
-It's a single static page (`index.html`) with no build step.
+**Also:** Find best loops (suggests the three best sections), fine-tune edges by beat, 10 ms or 1 ms, Check the join (hear and rate the loop seam), microphone recording for phones, and install as an offline app.
+
+It's a single static page (`index.html`) with no build step. `manifest.webmanifest`, `sw.js` and the icons make it installable and usable offline.

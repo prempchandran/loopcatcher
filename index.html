@@ -181,6 +181,16 @@ body:not(.simple) .simple-only{display:none!important}
   padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--bg)}
 .tbspace{flex:1}
+.findrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+.findrow button{display:grid;gap:3px;text-align:left;padding:9px 12px;white-space:normal;min-width:0;overflow-wrap:anywhere}
+.findrow button small{font:11.5px var(--mono);color:var(--muted);font-weight:400}
+.findrow button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.seamout{margin:0;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seamout b.ok{color:#2E7D4F}.seamout b.warn{color:var(--accent)}
+.nudge{gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;border-radius:0;padding:6px 11px;font-size:13px;background:transparent;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .panel,#lib{scroll-margin-top:84px}
 .modeswitch{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
 .modeswitch button{border:0;border-radius:0;padding:7px 14px;background:transparent;color:var(--muted)}
@@ -262,6 +272,7 @@ button[data-tip],select[data-tip],input[data-tip],.pad[data-tip],.step[data-tip]
     </select>
     <span class="tbspace"></span>
     <label class="check tbtips" data-tip="Turn these hover explanations on or off."><input id="tipsOn" type="checkbox" checked> Tips</label>
+    <button id="installBtn" class="small" hidden>Install app</button>
     <button id="tourBtn" class="small"><span class="lg">Walkthrough</span><span class="sm" aria-hidden="true">Guide</span></button>
   </nav>
 
@@ -275,6 +286,7 @@ button[data-tip],select[data-tip],input[data-tip],.pad[data-tip],.step[data-tip]
     <div class="yt" id="ytInfo" hidden><img id="ytThumb" alt="" onerror="this.hidden=true" onload="this.hidden=false"><span class="hint" id="ytText"></span></div>
     <div class="row">
       <button id="recBtn" class="rec"><span class="dot"></span>Record tab audio</button>
+      <button id="micBtn" class="rec small"><span class="dot"></span>Record microphone</button>
       <div class="meter"><i id="meterBar"></i></div>
       <span class="status" id="recTime">0:00.0</span>
       <span id="countdown"></span>
@@ -302,6 +314,19 @@ button[data-tip],select[data-tip],input[data-tip],.pad[data-tip],.step[data-tip]
       <button id="zoomLoopBtn" disabled>Zoom to loop</button>
       <button id="zoomAllBtn" disabled>Show all</button>
       <button id="zeroBtn" class="adv" disabled>Snap to zero crossing</button>
+      <button id="findBtn" disabled>Find best loops</button>
+      <button id="seamBtn" disabled>Check the join</button>
+    </div>
+    <div class="findrow" id="findRow" hidden></div>
+    <p class="seamout" id="seamOut" role="status" hidden></p>
+    <div class="row nudge" id="nudgeRow">
+      <span class="qlab">Fine-tune</span>
+      <div class="seg" id="editSeg" role="group" aria-label="What the arrow keys move">
+        <button data-t="loop" aria-pressed="true">Whole loop</button><button data-t="start" aria-pressed="false">Start edge</button><button data-t="end" aria-pressed="false">End edge</button>
+      </div>
+      <div class="row">
+        <button class="small" data-n="-beat" disabled aria-label="Move one beat earlier">−1 beat</button><button class="small" data-n="-10" disabled aria-label="Move 10 milliseconds earlier">−10 ms</button><button class="small" data-n="10" disabled aria-label="Move 10 milliseconds later">+10 ms</button><button class="small" data-n="beat" disabled aria-label="Move one beat later">+1 beat</button>
+      </div>
     </div>
     <div class="readout adv">
       <div><span class="label">Start</span><b id="rStart">—</b></div>
@@ -311,8 +336,8 @@ button[data-tip],select[data-tip],input[data-tip],.pad[data-tip],.step[data-tip]
     </div>
     <div class="label adv">Result (what you hear and export)</div>
     <canvas id="res" class="adv"></canvas>
-    <p class="hint simple-only">Drag the middle of the amber box to slide it. Drag the left or right edge on its own to trim the start or the end. Scroll to zoom, press <kbd>Space</kbd> to play.</p>
-    <p class="hint adv">Drag the amber edges to set the loop. Drag inside to slide it, or on empty space to draw a new one. Scroll to zoom. <kbd>Space</kbd> play/stop · <kbd>Z</kbd> zoom · <kbd>←</kbd><kbd>→</kbd> nudge one beat · <kbd>Ctrl/Cmd</kbd>+<kbd>Z</kbd> undo.</p>
+    <p class="hint simple-only">Drag the middle of the amber box to slide it. Drag the left or right edge on its own to trim the start or the end. Not sure where? Press <b>Find best loops</b>. Arrow keys fine-tune whatever you touched last.</p>
+    <p class="hint adv">Drag the amber edges to set the loop. Drag inside to slide it, or on empty space to draw a new one. Scroll to zoom. <kbd>Space</kbd> play/stop · <kbd>Z</kbd> zoom · <kbd>[</kbd> <kbd>]</kbd> pick an edge · <kbd>←</kbd><kbd>→</kbd> nudge one beat (<kbd>Shift</kbd> 10 ms, <kbd>Alt</kbd> 1 ms) · <kbd>Ctrl/Cmd</kbd>+<kbd>Z</kbd> undo.</p>
   </section>
 
   <!-- SIMPLE MODE: QUICK LOOP -->
@@ -1077,7 +1102,7 @@ $('url').addEventListener('input', () => {
 $('openBtn').addEventListener('click', e=>{ if($('openBtn').getAttribute('aria-disabled')==='true'){ e.preventDefault(); $('url').focus(); } });
 
 /* ---------- recording with count-in ---------- */
-let stream=null, rec=null, chunks=[], recT0=0, recTimer=null, meterRAF=null, counting=false;
+let stream=null, rec=null, chunks=[], recT0=0, recTimer=null, meterRAF=null, counting=false, recKind='tab';
 function recMsg(m, err=false){ const s=$('recMsg'); s.textContent=m; s.classList.toggle('err',err); s.hidden=!m; }
 function recordBlocker(){
   const ua=navigator.userAgent, chromium=/Chrome\/|Edg\//.test(ua) && !/OPR\//.test(ua);
@@ -1087,7 +1112,24 @@ function recordBlocker(){
   if(!chromium) return 'Only Chrome and Edge can record a tab\'s sound (Safari and Firefox cannot). Open loop-catcher.html in Chrome.';
   return '';
 }
-{ const b=recordBlocker(); if(b){ recMsg(b,true); $('recBtn').classList.add('off'); $('recBtn').innerHTML='<span class="dot"></span>Record (needs the downloaded file)'; } }
+const canTab=!!navigator.mediaDevices?.getDisplayMedia;
+{ const b=recordBlocker(); if(b){ $('recBtn').classList.add('off');
+    if(!canTab){ $('recBtn').hidden=true; $('micBtn').classList.remove('small'); recMsg('This device cannot record another tab or app, so record with the microphone: play the song out loud on a speaker or another device and hold your phone close. For the cleanest sound, use desktop Chrome and Record tab audio.'); }
+    else { recMsg(b,true); $('recBtn').innerHTML='<span class="dot"></span>Record (needs the downloaded file)'; } } }
+function micBlocker(){
+  if(!navigator.mediaDevices?.getUserMedia) return 'This browser cannot use the microphone here. Try Chrome, Safari or Edge on a normal https page.';
+  if(!window.MediaRecorder) return 'This browser cannot record audio. Update it, or try Chrome.';
+  return '';
+}
+$('micBtn').onclick=async()=>{
+  if(rec && rec.state==='recording'){ stopRec(); return; }
+  const pre=micBlocker(); if(pre){ recMsg(pre,true); return; }
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
+  catch(e){ let framed=false; try{ framed=window.self!==window.top; }catch(_){ framed=true; }
+    recMsg(e.name==='NotAllowedError' ? (framed?'The microphone is blocked in this online copy. Open the downloaded file or the Vercel site to record.':'Microphone access was blocked. Allow the microphone for this page (the icon at the left of the address bar) and try again.') : 'Could not open the microphone ('+e.name+').', true); return; }
+  recMsg('Recording from the microphone. Phones cannot capture other apps, so play the music out loud nearby.');
+  await beginRec(stream.getAudioTracks(),'mic');
+};
 function click(t, accent, vol=0.5){ const a=getCtx(), o=a.createOscillator(), g=a.createGain();
   o.frequency.value=accent?1500:1000; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol*(accent?1:0.7)),t+0.002); g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
   o.connect(g).connect(master); o.start(t); o.stop(t+0.06); return o; }
@@ -1119,9 +1161,13 @@ $('recBtn').onclick = async () => {
   const at=stream.getAudioTracks();
   if(!at.length){ stream.getTracks().forEach(t=>t.stop()); recMsg('Video came through but no sound. Press Record again, click "Chrome Tab", pick the YouTube tab and make sure "Also share tab audio" is switched on (bottom of the dialog). Sharing a window or the entire screen does not carry audio on a Mac.', true); return; }
   recMsg('');
-  const sourceUrl=$('url').value.trim();
-  await countIn();
+  await beginRec(at,'tab');
+};
+async function beginRec(at, kind){
+  const sourceUrl=kind==='tab'?$('url').value.trim():'';
+  if(kind==='tab') await countIn();
   if(!stream.active){ recMsg('Sharing stopped before recording started.'); return; }
+  recKind=kind;
   const a=getCtx(); a.resume();
   const audioOnly=new MediaStream(at);
   const an=a.createAnalyser(); an.fftSize=1024; a.createMediaStreamSource(audioOnly).connect(an);
@@ -1133,24 +1179,25 @@ $('recBtn').onclick = async () => {
   rec=new MediaRecorder(audioOnly, mime?{mimeType:mime,audioBitsPerSecond:256000}:undefined);
   chunks=[]; rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   rec.onstop=async()=>{
-    cancelAnimationFrame(meterRAF); $('meterBar').style.width='0';
+    cancelAnimationFrame(meterRAF); $('meterBar').style.width='0'; if(kind==='mic') recMsg('');
     stream.getTracks().forEach(t=>t.stop());
     const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
     const id=ytId(sourceUrl);
     status('Decoding recording…');
-    try{ await loadSource(blob,{name: id?'yt_'+id:'recording', sourceUrl: id?sourceUrl:'', autoTrim:$('autotrim').checked, label:'Recording'}); }
+    try{ await loadSource(blob,{name: kind==='mic'?'mic_recording':(id?'yt_'+id:'recording'), sourceUrl: id?sourceUrl:'', autoTrim:$('autotrim').checked, label: kind==='mic'?'Microphone recording':'Recording'}); }
     catch(e){ status('Could not decode the recording: '+e.message, true); }
   };
   stream.getVideoTracks().forEach(t=>t.onended=()=>rec?.state==='recording'&&stopRec());
   at[0].onended=()=>rec?.state==='recording'&&stopRec();
   rec.start(250); recT0=performance.now();
-  $('recBtn').classList.add('on'); $('recBtn').innerHTML='<span class="dot"></span>Stop';
+  const rb=$(kind==='mic'?'micBtn':'recBtn'); rb.classList.add('on'); rb.innerHTML='<span class="dot"></span>Stop';
   recTimer=setInterval(()=>{ $('recTime').textContent=fmt((performance.now()-recT0)/1000).slice(0,-2); },100);
-  status('Recording. Play the part you want in the YouTube tab.');
-};
+  status(kind==='mic'?'Recording from the microphone. Play the song out loud near your device.':'Recording. Play the part you want in the YouTube tab.');
+}
 function stopRec(){
   clearInterval(recTimer);
   $('recBtn').classList.remove('on'); $('recBtn').innerHTML='<span class="dot"></span>Record tab audio';
+  $('micBtn').classList.remove('on'); $('micBtn').innerHTML='<span class="dot"></span>Record microphone';
   if(rec && rec.state!=='inactive') rec.stop();
 }
 
@@ -1185,7 +1232,8 @@ async function loadSource(blob, {name, sourceUrl='', autoTrim=false, label='Audi
   buf = (trim[0]>0||trim[1]<decoded.duration) ? sliceAudioBuffer(decoded,trim[0],trim[1]) : decoded;
   buildPeaks(); viewS=0; viewE=buf.duration;
   slicePts=[]; pattern=[]; selStep=-1; sliceKey='';
-  ['playBtn','zoomLoopBtn','zoomAllBtn','zeroBtn','detectBtn','fitBtn','lenBtn','saveBtn','sliceBtn','copyBtn','meterBtn','downBtn'].forEach(id=>$(id).disabled=false);
+  ['playBtn','zoomLoopBtn','zoomAllBtn','zeroBtn','detectBtn','fitBtn','lenBtn','saveBtn','sliceBtn','copyBtn','meterBtn','downBtn','findBtn','seamBtn'].forEach(id=>$(id).disabled=false);
+  document.querySelectorAll('#nudgeRow [data-n]').forEach(b=>b.disabled=false); $('findRow').hidden=true; $('seamOut').hidden=true; setEditT('loop');
   const trimmed = trim[0]>0.01 || trim[1]<decoded.duration-0.01;
   if(entry){
     current=entry; $('name').value=entry.name; srcKey=entry.key||null;
@@ -1268,8 +1316,8 @@ function drawWave(){
   if(slicePts.length){ g.fillStyle=css('--play'); g.font=`${10*d}px ${css('--mono')}`; g.textAlign='left';
     slicePts.forEach((s,i)=>{ const x=tx(s); g.fillRect(Math.round(x),0,d,h); g.fillText(String(i+1),x+3*d,12*d); }); }
   g.fillStyle=css('--accent');
-  for(const x of [xs,xe]){ g.fillRect(Math.round(x)-d,0,2*d,h);
-    const tri=8*d, dir=x===xs?1:-1;
+  for(const x of [xs,xe]){ const act=(editT==='start'&&x===xs)||(editT==='end'&&x===xe), w=act?2:1; g.fillRect(Math.round(x)-w*d,0,2*w*d,h);
+    const tri=(act?12:8)*d, dir=x===xs?1:-1;
     g.beginPath(); g.moveTo(x,0); g.lineTo(x+dir*tri,0); g.lineTo(x,tri*1.3); g.fill();
     g.beginPath(); g.moveTo(x,h); g.lineTo(x+dir*tri,h); g.lineTo(x,h-tri*1.3); g.fill(); }
   const pos=loopPos();
@@ -1314,11 +1362,12 @@ cv.addEventListener('pointerdown', e=>{
   if(!buf) return; cv.setPointerCapture(e.pointerId);
   const r=cv.getBoundingClientRect(), d=devicePixelRatio||1, x=(e.clientX-r.left)*d, t=xt(x), near=(e.pointerType==='touch'?24:12)*d;
   const ds=Math.abs(x-tx(loopS)), de=Math.abs(x-tx(loopE));
-  if(ds<near && de<near){ drag={type: x<(tx(loopS)+tx(loopE))/2 ? 'start' : 'end'}; return; }
+  if(ds<near && de<near){ drag={type: x<(tx(loopS)+tx(loopE))/2 ? 'start' : 'end'}; setEditT(drag.type); return; }
   if(Math.abs(x-tx(loopS))<near) drag={type:'start'};
   else if(Math.abs(x-tx(loopE))<near) drag={type:'end'};
   else if(t>loopS&&t<loopE) drag={type:'move',off:t-loopS,len:loopE-loopS};
   else drag={type:'new',anchor:t};
+  setEditT(drag.type==='start'||drag.type==='end'?drag.type:'loop');
 });
 cv.addEventListener('pointermove', e=>{
   const r=cv.getBoundingClientRect(), d=devicePixelRatio||1, x=(e.clientX-r.left)*d;
@@ -1524,7 +1573,11 @@ document.addEventListener('keydown', e=>{
   const mod=e.metaKey||e.ctrlKey;
   if(mod && e.code==='KeyZ'){ e.preventDefault(); e.shiftKey?redo():undo(); return; }
   if(mod && e.code==='KeyY'){ e.preventDefault(); redo(); return; }
-  if(mod||e.altKey) return;
+  if(mod) return;
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight') && buf && tourI<0){
+    e.preventDefault(); const dir=e.key==='ArrowLeft'?-1:1; nudge(e.altKey? dir*0.001 : e.shiftKey? dir*0.01 : dir*60/bpm()); return; }
+  if(e.key==='[' && buf){ setEditT('start'); return; } if(e.key===']' && buf){ setEditT('end'); return; } if(e.key==='\\' && buf){ setEditT('loop'); return; }
+  if(e.altKey) return;
   if(e.code==='Space'){ const ae=document.activeElement; if(ae && ae.matches('button,a,input,select,.pad,.step,.tile,.libitem')) return; e.preventDefault(); if(buf) (loopSrc?stopLoop():playLoop()); return; }
   if(e.shiftKey && e.code==='KeyR' && selStep>=0){ e.preventDefault(); $('stRev').click(); return; }
   const pi=PADKEYS.indexOf(e.code);
@@ -1532,9 +1585,6 @@ document.addEventListener('keydown', e=>{
   if(e.code==='KeyZ' && buf){ zoomLoop(); return; }
   if(e.key==='Escape'){ selStep=-1; renderSteps(); return; }
   if((e.key==='Delete'||e.key==='Backspace') && selStep>=0){ e.preventDefault(); $('stMute').click(); return; }
-  if((e.key==='ArrowLeft'||e.key==='ArrowRight') && buf){
-    e.preventDefault(); const beat=60/bpm()*(e.shiftKey?0.25:1), len=loopE-loopS, dir=e.key==='ArrowLeft'?-1:1;
-    loopS=Math.max(0,Math.min(buf.duration-len,loopS+dir*beat)); loopE=loopS+len; update(); commit(); }
 });
 
 /* ---------- MIDI input ---------- */
@@ -2246,6 +2296,103 @@ async function loadDemo(key){
 $('demoBtn').onclick=()=>loadDemo();
 
 
+/* ---------- fine-tune: arrows and buttons move the loop, its start or its end ---------- */
+var editT='loop';
+function setEditT(t){ editT=t; document.querySelectorAll('#editSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===t)); if(buf) draw(); }
+function nudge(dt){
+  if(!buf) return; const L=loopE-loopS, min=0.01;
+  if(editT==='start') loopS=Math.max(0,Math.min(loopE-min,loopS+dt));
+  else if(editT==='end') loopE=Math.min(buf.duration,Math.max(loopS+min,loopE+dt));
+  else { loopS=Math.max(0,Math.min(buf.duration-L,loopS+dt)); loopE=loopS+L; }
+  if(editT==='loop' && Math.abs(Math.abs(dt)-60/bpm())<1e-6){ const N=+$('bpb').value; meterPhase=((meterPhase-Math.sign(dt))%N+N)%N; }
+  showMeter(); update(); commit(); $('seamOut').hidden=true;
+}
+document.querySelectorAll('#editSeg button').forEach(b=>b.onclick=()=>setEditT(b.dataset.t));
+document.querySelectorAll('#nudgeRow [data-n]').forEach(b=>b.onclick=()=>{ const v=b.dataset.n; nudge(v==='beat'?60/bpm():v==='-beat'?-60/bpm():+v/1000); });
+
+/* ---------- find the best loops: scores every bar-aligned window of the current length ---------- */
+function findLoops(){
+  const sr=buf.sampleRate, mono=mixMono(chans(buf)), hop=Math.round(sr*0.01), nF=Math.floor(mono.length/hop);
+  const rms=new Float32Array(nF), on=new Float32Array(nF);
+  for(let f=0;f<nF;f++){ let s=0; for(let i=f*hop;i<(f+1)*hop;i++) s+=mono[i]*mono[i]; rms[f]=Math.sqrt(s/hop); }
+  for(let f=1;f<nF;f++) on[f]=Math.max(0,rms[f]-rms[f-1]);
+  const L=loopE-loopS, F=Math.round(L/0.01), beat=60/bpm(), N=+$('bpb').value, bar=beat*N;
+  const origin = meterRes ? meterRes.downbeat : (beatAnchor!=null ? beatAnchor : 0);
+  const step = (meterRes||beatAnchor!=null) ? bar : 0.25;
+  const corr=(a0,b0)=>{ let sa=0,sb=0,sab=0,saa=0,sbb=0; for(let i=0;i<F;i++){ const a=on[a0+i]||0, b=on[b0+i]||0; sa+=a; sb+=b; sab+=a*b; saa+=a*a; sbb+=b*b; }
+    const ma=sa/F, mb=sb/F, cv=sab/F-ma*mb, d=Math.sqrt(Math.max(1e-12,(saa/F-ma*ma)*(sbb/F-mb*mb))); return cv/d; };
+  const db=v=>20*Math.log10(v+1e-6), floor=Math.pow(10,-45/20);
+  let out=[], maxE=0;
+  for(let s=origin-Math.floor(origin/step)*step; s+L<=buf.duration+1e-6; s+=step){
+    const f0=Math.round(s/0.01); if(f0+F>nF) break;
+    let e=0, quiet=0; for(let i=0;i<F;i++){ e+=rms[f0+i]; if(rms[f0+i]<floor) quiet++; } e/=F;
+    if(quiet>F*0.2) continue;
+    let rep=0; if((f0+2*F)<=nF) rep=corr(f0,f0+F); else if(f0-F>=0) rep=corr(f0,f0-F);
+    const edge=fb=>{ let a=0,b=0; for(let i=0;i<5;i++){ a+=rms[fb-1-i]||0; b+=rms[fb+i]||0; } return Math.abs(db(a/5)-db(b/5)); };
+    const unit=L>=2*bar-1e-6?bar:beat, inner=[]; for(let k=1;k*unit<L-1e-6;k++) inner.push(edge(f0+Math.round(k*unit/0.01))); inner.sort((x,y)=>x-y);
+    const typical=inner.length?inner[inner.length>>1]:0;
+    let a=0,b=0; for(let i=0;i<5;i++){ a+=rms[f0+F-1-i]; b+=rms[f0+i]; }
+    const jump=Math.max(0,Math.abs(db(a/5)-db(b/5))-typical);
+    out.push({s, e, rep, jump}); maxE=Math.max(maxE,e);
+  }
+  out.forEach(c=>{ c.score=0.45*Math.max(0,c.rep)+0.35*(c.e/(maxE||1))+0.2*Math.max(0,1-c.jump/12); });
+  out.sort((x,y)=>y.score-x.score);
+  const pick=[]; for(const c of out){ if(pick.every(p=>Math.abs(p.s-c.s)>=L*0.75)) pick.push(c); if(pick.length===3) break; }
+  return pick.map(c=>({...c, why:[c.rep>0.6?'repeats cleanly':c.rep>0.35?'repeats well':'', c.e/(maxE||1)>0.85?'full and loud':c.e/(maxE||1)>0.6?'busy':'calmer', c.jump<2?'smooth join':c.jump<5?'small level change at the join':'level jump at the join'].filter(Boolean).join(' · ')}));
+}
+$('findBtn').onclick=()=>{
+  if(!buf) return; $('findBtn').disabled=true; status('Listening for the best loops…');
+  setTimeout(()=>{ try{
+    const res=findLoops(), row=$('findRow'), bars=(loopE-loopS)/(60/bpm()*+$('bpb').value), bt=Math.abs(bars-Math.round(bars))<0.02?Math.round(bars)+' bar'+(Math.round(bars)===1?'':'s'):(loopE-loopS).toFixed(1)+' s';
+    if(!res.length){ status('No clear loops found. Try a shorter length.', true); row.hidden=true; return; }
+    row.innerHTML=res.map((c,i)=>`<button data-s="${c.s}"><b>${i===0?'Best: ':''}${fmt(c.s).slice(0,-2)} · ${bt}</b><small>${c.why}</small></button>`).join('');
+    row.hidden=false;
+    row.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const s=+b.dataset.s, L=loopE-loopS; loopS=s; loopE=Math.min(buf.duration,s+L); if(meterRes) meterPhase=0;
+      row.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); setEditT('loop'); $('seamOut').hidden=true; zoomLoop(); showMeter(); update(); commit(); playLoop(); });
+    status(`Found ${res.length} loop${res.length>1?'s':''} of ${bt}. Click one to hear it.`);
+  } finally { $('findBtn').disabled=false; } },30);
+};
+
+/* ---------- check the join: plays the end of the loop running into its start, and rates it ---------- */
+function seamReport(){
+  const chs=result.chs, n=chs[0].length, sr=result.sr, w=Math.round(sr*0.02);
+  let jump=0, slope=0;
+  for(const d of chs){ jump=Math.max(jump,Math.abs(d[n-1]-d[0])); let m=0; for(let i=n-w;i<n-1;i++) m+=Math.abs(d[i+1]-d[i]); for(let i=0;i<w-1;i++) m+=Math.abs(d[i+1]-d[i]); slope=Math.max(slope,m/(2*w-2)); }
+  const lvl=k=>{ let s=0,c=0; for(const d of chs){ for(let i=0;i<w;i++){ const v=k?d[i]:d[n-w+i]; s+=v*v; c++; } } return 10*Math.log10(s/c+1e-12); };
+  const lvlAt=(i0)=>{ let s=0,c=0; for(const d of chs){ for(let i=i0;i<i0+w;i++){ const v=d[(i%n+n)%n]; s+=v*v; c++; } } return 10*Math.log10(s/c+1e-12); };
+  const ob=60/outBpm(), ub=(n/sr>=2*ob*+$('bpb').value-1e-3)?ob*+$('bpb').value:ob, inner=[]; for(let k=1;k*ub*sr<n-w;k++){ const at=Math.round(k*ub*sr); inner.push(Math.abs(lvlAt(at-w)-lvlAt(at))); } inner.sort((x,y)=>x-y);
+  const typical=inner.length?inner[inner.length>>1]:0;
+  const ldiff=Math.max(0,Math.abs(lvl(0)-lvl(1))-typical), click=jump>Math.max(0.02,6*slope);
+  return { click, ldiff, ok:!click && ldiff<6 };
+}
+let seamSrc=null;
+$('seamBtn').onclick=async()=>{
+  if(!result) return; stopLoop(); if(seamSrc){ try{seamSrc.stop();}catch(e){} }
+  const a=getCtx(); await a.resume();
+  const sr=result.sr, n=result.chs[0].length, k=Math.min(Math.round(sr*1.2), Math.floor(n/2)), b=a.createBuffer(result.chs.length,2*k,sr);
+  result.chs.forEach((d,c)=>{ const o=b.getChannelData(c); o.set(d.subarray(n-k),0); o.set(d.subarray(0,k),k); });
+  seamSrc=a.createBufferSource(); seamSrc.buffer=b; seamSrc.connect(master); seamSrc.start();
+  const r=seamReport(), out=$('seamOut');
+  out.innerHTML = r.ok ? `<b class="ok">Smooth join.</b> Listen to the end running into the start: it should sound like one take.`
+    : `<b class="warn">${r.click?'Possible click at the join.':'The level jumps at the join.'}</b> ${r.click?'Try':'Try moving the loop to a bar where the music is steadier, or'} <button class="small" id="seamFix">Smooth the join</button>`;
+  out.hidden=false;
+  const fx=$('seamFix'); if(fx) fx.onclick=()=>{ if(+$('xfade').value<30) $('xfade').value=30; $('xfade').dispatchEvent(new Event('input')); $('xfade').dispatchEvent(new Event('change'));
+    status('Added a 30 ms crossfade across the join. Press Check the join again to hear it.'); out.hidden=true; };
+};
+
+/* ---------- install as an app (only on the real website) ---------- */
+let installEvt=null;
+(function(){
+  let framed=false; try{ framed=window.self!==window.top; }catch(e){ framed=true; }
+  if((location.protocol!=='https:' && location.hostname!=='localhost') || framed || !('serviceWorker' in navigator)) return;
+  const l=document.createElement('link'); l.rel='manifest'; l.href='manifest.webmanifest'; document.head.appendChild(l);
+  const t=document.createElement('link'); t.rel='apple-touch-icon'; t.href='icon-192.png'; document.head.appendChild(t);
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt=e; $('installBtn').hidden=false; });
+  addEventListener('appinstalled', ()=>{ $('installBtn').hidden=true; status('Loop Catcher is installed. Open it from your dock, Start menu or home screen, even offline.'); });
+  $('installBtn').onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; $('installBtn').hidden=true; };
+})();
+
 /* ---------- quick loop panel sync ---------- */
 var quickReady=false, lastVibe='clean', lastVibeSig='';
 function quickSync(){
@@ -2518,6 +2665,12 @@ const TIPS={
   qTempo:'Type your project tempo to speed the loop up or slow it down. The pitch stays the same.',
   qVibe:'A one-click sound style. None removes it.',
   qInfo:'What was read from the audio: tempo, key, time signature and loop length.',
+  findBtn:'Scans the whole song and suggests the three best loops of your current length: ones that repeat cleanly, are full of sound and join smoothly.',
+  seamBtn:'Plays the last second of the loop running into its first second, so you can hear the join, and checks it for clicks or level jumps.',
+  editSeg:'Choose what the arrow keys and the buttons beside move: the whole loop, just its start or just its end. Dragging an edge picks it too.',
+  nudgeRow:'Arrow keys move by a beat, Shift+arrow by 10 ms, Alt+arrow by 1 ms. [ picks the start edge, ] the end edge.',
+  micBtn:'Records through the microphone. Use it on phones and tablets, which cannot capture other apps. Play the music out loud nearby.',
+  installBtn:'Installs Loop Catcher as an app on this device so it opens from your dock or home screen and works offline.',
   libList:'Everything you have loaded. Click a sample to reopen it exactly as you left it.'
 };
 const tipHost = id => { const el=$(id); if(!el) return null; const lab=el.closest('label'); return (lab && (el.type==='checkbox'||el.tagName==='SELECT'||el.type==='number'||el.type==='range')) ? lab : el; };
